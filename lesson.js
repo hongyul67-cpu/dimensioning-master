@@ -4,46 +4,36 @@
    화면은 links 의 공용 board-pro.js 가 만든다. 이 파일은 원고뿐이다.
    저장소 안에 뷰어 사본을 두지 않는다 — 고칠 일이 생기면 links 하나만 고친다.
 
-   ▸ 그림은 새로 그리지 않았다.
-     index.html 이 배우기에서 쓰는 SVG 함수(figElements · figArrowLeader ·
-     figSpacing · figSymbolUse · figDuplicate)를 그대로 부른다.
-     배우기의 그림과 슬라이드의 그림이 같은 그림이다.
+   ▸ 그림은 figs.js(links/fig.js 로 그린 그림 모음)를 배우기 카드와 함께 쓴다 (2026-09-30 그림01).
+     예전에는 index.html 의 SVG 함수(figElements …)를 불렀는데, 그 그림을 figs.js 로 새로 그려 옮겼다.
+     그림 안에 흰 종이 바탕이 있어 board-pro 의 어두운 그림칸에서도 그대로 보인다.
      보조기호 표만 SYMBOLS 배열로 여기서 새로 짠다 — 교실 화면에 맞춘 크기다.
-
-   ▸ 색은 그대로 쓴다. 이 도구는 이미 어두운 화면이라
-     var(--draw) · var(--dim) 이 board-pro 의 그림칸에서도 그대로 보인다.
 
    ▸ 배우기 카드를 지우지 않았다. 이것은 교실 앞 화면용 별도의 한 벌이다.
    ══════════════════════════════════════════════════════════════ */
 (function () {
 "use strict";
 
-/* index.html 의 SVG 함수를 그대로 쓰되, 교실 화면에서 너무 높아지지 않게 눌러 준다 */
-function use(fn) {
+/* figs.js 의 그림 — 배우기 카드와 같은 그림.
+   슬라이드에서는 labels:false — 요점 빈칸의 답이 되는 그림 글자를 ? 로 가린다 */
+function use(key) {
   return function () {
-    var f = window[fn];
-    if (typeof f !== 'function') return '';
-    /* 배우기 그림은 폰 화면에 맞춘 크기(width="340" 같은 것)로 굳어 있다.
-       교실 화면에서는 그대로 두면 너무 작다 — 여는 <svg …> 태그에서 크기 값만
-       떼어 내고 viewBox 로 늘린다. 높이는 눌러 두어야 요점 네 줄이 함께 들어온다. */
-    var svg = String(f());
-    var end = svg.indexOf('>');
-    if (end < 0) return '';
-    var head = svg.slice(0, end)
-                  .replace(/ (?:width|height)="[^"]*"/g, '')
-                  .replace(/ style="[^"]*"/g, '');
-    return '<div style="width:100%;display:flex;justify-content:center">' +
-           head + ' style="width:100%;max-height:30vh;height:auto"' + svg.slice(end) +
-           '</div>';
+    var F = window.FIG;
+    return (F && F.has && F.has(key)) ? F.svgOf(key, { labels: false }) : '';
   };
 }
 
 var FIG = {
-  elements: use('figElements'),
-  arrow:    use('figArrowLeader'),
-  spacing:  use('figSpacing'),
-  symUse:   use('figSymbolUse'),
-  dup:      use('figDuplicate'),
+  elements: use('dim-elements'),
+  arrow:    use('dim-arrow'),
+  spacing:  use('dim-spacing'),
+  textDir:  use('dim-text-dir'),
+  symPart:  use('dim-symbols-part'),
+  symUse:   use('phi-vs-r'),
+  marks:    use('dim-marks'),
+  mainView: use('dim-main-view'),
+  dup:      use('dim-dup'),
+  mistakes: use('dim-mistakes'),
 
   /* 보조기호 표 — index.html 의 SYMBOLS 와 같은 값이다 */
   symTable: function () {
@@ -108,7 +98,7 @@ var LESSON = [
  anso:['큰 치수를 안쪽에','작은 치수를 안쪽에','순서는 상관없다','모두 같은 선 위에'], ansa:1,
  anse:'<b>작은 치수를 안쪽</b>, 큰 치수를 바깥쪽에 둔다. 그래야 치수선이 교차하지 않는다.'},
 
-{u:'Ⅰ. 치수 기입의 요소', t:'치수 숫자를 쓰는 방향',
+{u:'Ⅰ. 치수 기입의 요소', t:'치수 숫자를 쓰는 방향', fig:'textDir',
  pts:['<b>수평 방향</b> 치수는 도면의 <b>{{아래쪽}}</b> 에서 읽도록 적는다.',
       '<b>수직 방향</b> 치수는 도면의 <b>{{오른쪽}}</b> 에서 읽도록 적는다.',
       '경사 방향도 이 두 가지에 준해서 적는다.',
@@ -141,7 +131,7 @@ var LESSON = [
  anso:['φ','R','□','t'], ansa:1,
  anse:'모서리는 원의 일부인 <b>호</b>라서 <b>R</b>(반지름)로 적는다.'},
 
-{u:'Ⅱ. 치수 보조기호', t:'□ 와 t — 한 값으로 끝내는 기호',
+{u:'Ⅱ. 치수 보조기호', t:'□ 와 t — 한 값으로 끝내는 기호', fig:'symPart',
  pts:['<b>□</b> — 정사각형의 한 변. <b>□30</b> 이면 <b>{{30 × 30}}</b> 이다.',
       '가로와 세로가 같으니 <b>한 변만</b> 적고 나머지는 생략한다.',
       '<b>t</b> — 판의 <b>두께</b>. <b>t3</b> 이면 두께 3mm.',
@@ -151,7 +141,7 @@ var LESSON = [
  anso:['지름 30 인 원','한 변이 30 인 정사각형','두께 30','반지름 30'], ansa:1,
  anse:'<b>한 변이 30mm 인 정사각형</b>이다. 가로·세로가 같아 한 변만 적는다.'},
 
-{u:'Ⅱ. 치수 보조기호', t:'C · Sφ · SR · ⌒',
+{u:'Ⅱ. 치수 보조기호', t:'C · Sφ · SR · ⌒', fig:'symPart',
  pts:['<b>C</b> — <b>45° 모따기</b>. <b>C2</b> 면 45°로 <b>{{2}}</b>mm 깎는다.',
       '<b>Sφ</b> — <b>구(공)</b> 의 지름. <b>SR</b> — 구의 반지름. S 가 <b>구</b>를 뜻한다.',
       '<b>⌒</b> — <b>원호의 길이</b>. 직선 거리가 아니라 <b>휘어 간 길이</b>다.',
@@ -161,7 +151,7 @@ var LESSON = [
  anso:['원의 지름 40','구의 지름 40','구의 반지름 40','호의 길이 40'], ansa:1,
  anse:'<b>S</b> 가 구(sphere)를 뜻한다. Sφ40 = <b>구의 지름 40mm</b>.'},
 
-{u:'Ⅱ. 치수 보조기호', t:'괄호 · 밑줄 · 네모 · 개수',
+{u:'Ⅱ. 치수 보조기호', t:'괄호 · 밑줄 · 네모 · 개수', fig:'marks',
  pts:['<b>참고 치수</b> — 괄호로 묶는다. <b>{{(80)}}</b>. 검사 대상이 아니다.',
       '<b>비례하지 않는 치수</b> — 치수 숫자에 <b>밑줄</b>을 긋는다.',
       '<b>이론적으로 정확한 치수</b> — 치수를 <b>사각형으로 둘러싼다.</b>',
@@ -182,7 +172,7 @@ var LESSON = [
  anse:'<b>밑줄</b>을 긋는다. 괄호는 참고 치수, 사각형은 이론적으로 정확한 치수다.'},
 
 /* ═══ Ⅲ. 기입의 원칙 ═══ */
-{u:'Ⅲ. 기입의 원칙', t:'주투상도에 모아서 적는다',
+{u:'Ⅲ. 기입의 원칙', t:'주투상도에 모아서 적는다', fig:'mainView',
  pts:['치수는 되도록 <b>{{주투상도(정면도)}}</b> 에 모아서 적는다.',
       '여기저기 흩어 놓으면 읽는 사람이 <b>세 뷰를 오가며</b> 찾아야 한다.',
       '관련되는 치수는 <b>한곳에 모아</b> 적는다 — 예를 들어 구멍 하나의 지름과 위치.',
@@ -226,7 +216,7 @@ var LESSON = [
        '빨간색으로 적는다','밑줄을 긋는다'], ansa:1,
  anse:'<b>참고 치수</b>로 괄호에 넣거나 생략한다. 그대로 적으면 중복이다.'},
 
-{u:'Ⅳ. 자주 하는 실수', t:'실수 ② 단위를 붙인다',
+{u:'Ⅳ. 자주 하는 실수', t:'실수 ② 단위를 붙인다', fig:'mistakes',
  pts:['<b>「50mm」</b> 라고 적는 것은 <b>틀린</b> 기입이다. 그냥 <b>{{50}}</b>.',
       '도면 단위가 mm 라는 것은 <b>이미 약속</b>돼 있다.',
       '단위를 붙이면 숫자가 길어지고, 치수선 위가 <b>복잡</b>해진다.',
@@ -237,7 +227,7 @@ var LESSON = [
        '숫자가 너무 작아서','치수선이 없어서'], ansa:1,
  anse:'도면 단위가 <b>mm 로 약속</b>돼 있어 기호를 <b>생략</b>한다.'},
 
-{u:'Ⅳ. 자주 하는 실수', t:'실수 ③ 치수선이 교차한다', fig:'spacing',
+{u:'Ⅳ. 자주 하는 실수', t:'실수 ③ 치수선이 교차한다', fig:'mistakes',
  cap:'이 순서를 지키면 교차하지 않는다',
  pts:['큰 치수를 <b>안쪽</b>에 넣으면 작은 치수의 <b>보조선과 부딪친다.</b>',
       '<b>{{작은 치수를 안쪽}}</b> 에 두는 것만으로 교차가 사라진다.',
@@ -249,7 +239,7 @@ var LESSON = [
        '치수 숫자를 크게 쓴다','보조선을 생략한다'], ansa:1,
  anse:'<b>작은 치수를 안쪽</b>, 큰 치수를 바깥쪽에 두면 교차하지 않는다.'},
 
-{u:'Ⅳ. 자주 하는 실수', t:'실수 ④ 보조선이 모자란다', fig:'elements',
+{u:'Ⅳ. 자주 하는 실수', t:'실수 ④ 보조선이 모자란다', fig:'mistakes',
  cap:'보조선은 치수선을 넘어 조금 더 나와야 한다',
  pts:['치수 보조선이 치수선까지 <b>못 미치거나</b> 딱 맞게 끊기면 안 된다.',
       '<b>{{2~3}}</b>mm 넘겨서 그린다.',
