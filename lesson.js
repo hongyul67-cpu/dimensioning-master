@@ -41,12 +41,12 @@ var FIG = {
     if (!S.length) return '';
     return '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%">' +
       S.map(function (x) {
-        return '<div style="border:1px solid #38465c;border-radius:10px;background:#16202e;' +
+        return '<div style="border:1px solid #cbd5e1;border-radius:10px;background:#f3f6fc;' +
                'padding:8px 6px;text-align:center">' +
-               '<div style="color:#ffd166;font-weight:800;font-size:clamp(17px,1.9vw,32px);' +
+               '<div style="color:#b7791f;font-weight:800;font-size:clamp(17px,1.9vw,32px);' +
                'line-height:1.1">' + x.s + '</div>' +
-               '<div style="color:#eef3fb;font-size:clamp(11px,1vw,18px);font-weight:700">' + x.nm + '</div>' +
-               '<div style="color:#8fa2bd;font-size:clamp(10px,.85vw,15px)">' + x.ex + '</div></div>';
+               '<div style="color:#1c2430;font-size:clamp(11px,1vw,18px);font-weight:700">' + x.nm + '</div>' +
+               '<div style="color:#4b5263;font-size:clamp(10px,.85vw,15px)">' + x.ex + '</div></div>';
       }).join('') + '</div>';
   }
 };
