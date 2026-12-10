@@ -69,6 +69,13 @@
   .figbox{background:#f1f3f7;border:1px solid var(--line);border-radius:10px;padding:10px;margin:10px 0;text-align:center;}
   .figbox svg{max-width:100%;height:auto;}
   .figcap{font-size:11.5px;color:var(--sub);margin-top:6px;}
+  #handoffView .btn,#handoffStart{min-height:44px;}
+  #handoffView svg{display:block;width:100%;max-width:520px;height:auto;margin:0 auto;}
+  #handoffView figure{margin:12px 0;background:#f5f7fa;border:1px solid var(--line);border-radius:10px;padding:8px;}
+  #handoffView figcaption{font-size:.88rem;text-align:center;color:var(--sub);}
+  #handoffView input{width:7em;max-width:100%;font:inherit;padding:8px;border:1px solid var(--dim);border-radius:6px;}
+  #handoffView .topnav{margin-top:12px;}
+  #handoffView h2{margin-top:0;font-size:1.2rem;}
 
   .q{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:18px;}
   .qtext{font-size:16px;font-weight:700;margin-bottom:12px;line-height:1.5;}
@@ -190,6 +197,11 @@ span.gi-veil{display:inline-block}
   <div id="home">
     <div class="panel"><div class="home-grid" id="homeGrid"></div></div>
     <div class="panel">
+      <h2 style="margin:0;font-size:1rem">도면 인수인계</h2>
+      <p class="sub">짝과 기기 한 대를 사용합니다. 가공자는 빠진 구멍 위치 치수를 요청하고, 설계자는 원본을 보고 필요한 값을 알려 줍니다.</p>
+      <button class="btn btn-p" id="handoffStart" type="button">짝 활동 시작</button>
+    </div>
+    <div class="panel">
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
         <div>
           <div style="font-size:15px;font-weight:800;">🏁 종합 점검 (20문항)</div>
@@ -215,6 +227,14 @@ span.gi-veil{display:inline-block}
       <button class="btn btn-p" onclick="fromLearnToQuiz()">배웠으니 문제 풀어보기 →</button>
     </div>
   </div>
+
+  <section id="handoffView" class="hidden" aria-labelledby="handoffTitle">
+    <div class="topnav"><button class="btn btn-g" type="button" onclick="goHome()">🏠 처음으로</button></div>
+    <div class="panel">
+      <h2 id="handoffTitle" tabindex="-1"></h2>
+      <div id="handoffBody"></div>
+    </div>
+  </section>
 
   <div id="quizView" class="hidden">
     <div class="topnav">
@@ -517,9 +537,94 @@ function renderHome(){
   document.getElementById('examBar').style.width=(eb?eb.pct:0)+'%';
   document.getElementById('examTxt').textContent=eb?`최고 기록 ${eb.correct}/${eb.total} (${eb.pct}%)`:'아직 응시하지 않았습니다';
 }
-function show(v){['home','learnView','quizView','resultView'].forEach(id=>
+function show(v){['home','learnView','handoffView','quizView','resultView'].forEach(id=>
   document.getElementById(id).classList.toggle('hidden',id!==v));window.scrollTo(0,0);}
 function goHome(){renderHome();show('home');}
+/* 같은 판의 평면도를 두 역할이 번갈아 읽는다. 가공자 도면에서는
+   누락된 치수의 숫자·치수선·접근성 설명을 함께 뺀다. 예시 치수는 mm 단위. */
+const handoffJobs=[
+  {part:'장착판 A', x:24, y:16, diameter:12, missing:'x'},
+  {part:'장착판 B', x:52, y:32, diameter:16, missing:'y'}
+];
+const handoffTerms={x:'왼쪽 끝면에서 구멍 중심까지의 가로 거리',
+  y:'아래 끝면에서 구멍 중심까지의 세로 거리',diameter:'구멍의 지름'};
+let handoffIndex=0;
+function handoffDrawing(job, complete){
+  const left=84, bottom=220, scale=3.2;
+  const x=left+job.x*scale, y=bottom-job.y*scale, r=job.diameter*scale/2;
+  const showX=complete||job.missing!=='x', showY=complete||job.missing!=='y';
+  const dims='stroke="#354456" fill="none" stroke-width="1.35"';
+  const arrows='marker-start="url(#handoffArrow)" marker-end="url(#handoffArrow)"';
+  const label='fill="#203342" text-anchor="middle" font-family="sans-serif" font-size="18"';
+  const dx=r/Math.sqrt(2);
+  const description=['평면도', '구멍 지름 '+job.diameter+' mm'];
+  if(showX) description.push(handoffTerms.x+' '+job.x+' mm');
+  if(showY) description.push(handoffTerms.y+' '+job.y+' mm');
+  return `<figure><svg viewBox="0 0 420 250" role="img" aria-label="${description.join(', ')}">
+    <defs><marker id="handoffArrow" viewBox="0 0 9 6" markerWidth="9" markerHeight="6" refX="9" refY="3" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0L9 3L0 6Z" fill="#354456"/></marker></defs>
+    <g fill="white" stroke="#203342" stroke-width="2.3">
+      <rect x="${left}" y="60" width="256" height="160"/><circle cx="${x}" cy="${y}" r="${r}"/>
+    </g>
+    <path d="M${x-r-7} ${y}h${2*r+14} M${x} ${y-r-7}v${2*r+14}" ${dims} stroke-dasharray="11 3 2 3"/>
+    <path d="M${x+dx+54} ${y-dx-22}h-32l-22 22" ${dims} marker-end="url(#handoffArrow)"/>
+    <text x="${x+dx+38}" y="${y-dx-27}" ${label}>φ${job.diameter}</text>
+    ${showX?`<path d="M${left} 56V24 M${x} ${y-r-8}V24" ${dims}/>
+       <path d="M${left} 30H${x}" ${dims} ${arrows}/><text x="${(left+x)/2}" y="24" ${label}>${job.x}</text>`:''}
+    ${showY?`<path d="M80 ${bottom}H42 M${x-r-8} ${y}H42" ${dims}/>
+       <path d="M48 ${bottom}V${y}" ${dims} ${arrows}/><text transform="translate(42 ${(bottom+y)/2}) rotate(-90)" ${label}>${job.y}</text>`:''}
+    </svg><figcaption>${job.part} 평면도 · 판 크기 80 × 50 · 단위 mm · 예시 치수</figcaption></figure>`;
+}
+function renderHandoff(step){
+  const job=handoffJobs[handoffIndex], term=handoffTerms[job.missing];
+  const title=document.getElementById('handoffTitle'), body=document.getElementById('handoffBody');
+  const button=(action,text)=>`<button type="button" class="btn btn-p" data-handoff="${action}">${text}</button>`;
+  if(step==='request'){
+    title.textContent=job.part+' · 가공자용 도면';
+    body.innerHTML='<p>설계자는 잠시 화면을 보지 마세요. 가공자는 판의 왼쪽과 아래 끝면을 기준으로 구멍 중심을 정해야 합니다. 어떤 치수를 요청할까요?</p>'+
+      handoffDrawing(job,false)+'<div class="opts">'+Object.entries(handoffTerms).map(([id,name])=>
+      `<button type="button" class="opt" data-request="${id}">${name} 요청</button>`).join('')+
+      '</div><p role="status" id="handoffFeedback"></p>';
+  }else if(step==='pass'){
+    title.textContent='설계자에게 기기를 건네세요';
+    body.innerHTML='<p>가공자의 요청 · '+term+'를 알려 주세요.</p>'+button('original','설계자만 원본 열기');
+  }else if(step==='original'){
+    title.textContent=job.part+' · 설계자용 원본';
+    body.innerHTML='<p>짝이 요청한 치수를 찾아 기준면과 숫자를 말해 주세요.</p><p><b>요청한 치수</b> · '+term+'</p>'+
+      handoffDrawing(job,true)+button('record','원본 가리고 기기 건네기');
+  }else if(step==='record'){
+    title.textContent=job.part+' · 가공자 인수 확인';
+    body.innerHTML='<p>가공자가 기기를 받으세요. 설계자가 알려 준 값을 도면에 보완하세요.</p>'+
+      handoffDrawing(job,false)+`<form id="handoffForm"><label for="handoffValue">${term} (mm)</label>
+      <div class="topnav"><input id="handoffValue" type="number" min="0.01" step="any" required inputmode="decimal" autocomplete="off">
+      <button class="btn btn-p" type="submit">치수 기입 확인</button></div></form>
+      <p role="status" id="handoffFeedback"></p>`+button('pass','설계자에게 다시 요청');
+  }else if(step==='complete'){
+    title.textContent=job.part+' · 인수인계 완료';
+    body.innerHTML=handoffDrawing(job,true)+'<p>'+term+' <b>'+job[job.missing]+' mm</b>를 보완했습니다. 두 사람이 함께 도면을 보며 구멍 위치를 한 곳으로 정할 수 있는지 설명해 보세요.</p>'+
+      button('swap','역할 바꾸고 다른 도면 열기');
+  }
+  title.focus();
+}
+document.getElementById('handoffStart').onclick=()=>{
+  handoffIndex=0;show('handoffView');renderHandoff('request');
+};
+document.getElementById('handoffBody').addEventListener('click',e=>{
+  const btn=e.target.closest('button');
+  if(!btn) return;
+  const job=handoffJobs[handoffIndex];
+  if(btn.dataset.request){
+    if(btn.dataset.request===job.missing) renderHandoff('pass');
+    else document.getElementById('handoffFeedback').textContent='그 치수는 도면에 이미 표시되어 있습니다. 다른 방향의 치수선을 살펴보세요.';
+  }else if(btn.dataset.handoff==='swap'){
+    handoffIndex=(handoffIndex+1)%handoffJobs.length;renderHandoff('request');
+  }else if(btn.dataset.handoff) renderHandoff(btn.dataset.handoff);
+});
+document.getElementById('handoffBody').addEventListener('submit',e=>{
+  e.preventDefault();
+  const job=handoffJobs[handoffIndex], input=document.getElementById('handoffValue');
+  if(input.valueAsNumber===job[job.missing]) renderHandoff('complete');
+  else document.getElementById('handoffFeedback').textContent='원본 치수와 다릅니다. 어느 끝면에서 중심까지 잰 값인지 짝에게 다시 확인하세요.';
+});
 function openLearn(area){
   S.area=area;const L=LEARN[area];
   document.getElementById('learnTitle').textContent='📖 배우기 — '+L.title;
